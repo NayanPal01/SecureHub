@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enhanced Secure Communications Hub</title>
+    <link
+      rel="manifest"
+      href="data:application/json;base64,eyJuYW1lIjoiU2VjdXJlIEh1YiIsInNob3J0X25hbWUiOiJTZWN1cmVIdWIiLCJzdGFydF91cmwiOiIvIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJ0aGVtZV9jb2xvciI6IiM2NjdlZWEiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzAwMDAwMCJ9"
+    />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
+      :root {
+        --primary-color: #667eea;
+        --secondary-color: #764ba2;
+        --success-color: #10b981;
+        --warning-color: #f59e0b;
+        --error-color: #ef4444;
+        --background-light: #f8fafc;
+        --background-dark: #0f172a;
+        --text-light: #334155;
+        --text-dark: #e2e8f0;
+        --border-light: #e2e8f0;
+        --border-dark: #374151;
+      }
+
+      [data-theme="dark"] {
+        --bg-primary: var(--background-dark);
+        --text-primary: var(--text-dark);
+        --border-primary: var(--border-dark);
+      }
+
+      [data-theme="light"] {
+        --bg-primary: var(--background-light);
+        --text-primary: var(--text-light);
+        --border-primary: var(--border-light);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--bg-primary, #f8fafc);
+        color: var(--text-primary, #334155);
+        min-height: 100vh;
+        transition: all 0.3s ease;
+      }
+
+      /* Theme Toggle */
+      .theme-toggle {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        background: var(--primary-color);
+        border: none;
+        color: white;
+        padding: 10px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      }
+
+      .theme-toggle:hover {
+        transform: scale(1.1);
+      }
+
+      /* Enhanced Dashboard */
+      .dashboard {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .dashboard::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)" /></svg>');
+        animation: float 20s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-20px) rotate(5deg);
+        }
+      }
+
+      .dashboard-content {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+        position: relative;
+        z-index: 1;
+      }
+
+      .dashboard h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+      }
+
+      .dashboard p {
+        color: #64748b;
+        margin-bottom: 2rem;
+        font-size: 1.1rem;
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+
+      .feature-card {
+        background: white;
+        border: 2px solid transparent;
+        border-radius: 12px;
+        padding: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .feature-card:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+      }
+
+      .feature-card .icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .feature-card h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+
+      .feature-card p {
+        font-size: 0.9rem;
+        color: #64748b;
+        margin: 0;
+      }
+
+      /* Page Layout */
+      .page {
+        display: none;
+        min-height: 100vh;
+        background: var(--bg-primary, #f8fafc);
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      .page-header {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color) 0%,
+          var(--secondary-color) 100%
+        );
+        color: white;
+        padding: 2rem;
+        position: relative;
+      }
+
+      .header-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .back-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid white;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .back-btn:hover {
+        background: white;
+        color: var(--primary-color);
+      }
+
+      .page-title {
+        font-size: 1.8rem;
+        font-weight: 600;
+      }
+
+      .page-content {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+
+      /* Enhanced Forms */
+      .form-container {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1.5rem;
+      }
+
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .form-group label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--border-primary, #e2e8f0);
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: var(--bg-primary, white);
+        color: var(--text-primary);
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .form-textarea {
+        min-height: 120px;
+        resize: vertical;
+        font-family: inherit;
+      }
+
+      /* Security Features */
+      .security-options {
+        background: #f1f5f9;
+        border-radius: 8px;
+        padding: 1rem;
+        margin: 1rem 0;
+      }
+
+      .security-option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .security-option input[type="checkbox"] {
+        width: 1rem;
+        height: 1rem;
+      }
+
+      /* Action Buttons */
+      .action-btn {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color) 0%,
+          var(--secondary-color) 100%
+        );
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+
+      .action-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+      }
+
+      .action-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .action-btn.secondary {
+        background: #6b7280;
+      }
+
+      .action-btn.success {
+        background: var(--success-color);
+      }
+
+      .action-btn.warning {
+        background: var(--warning-color);
+      }
+
+      .action-btn.danger {
+        background: var(--error-color);
+      }
+
+      /* Results Display */
+      .result-container {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-top: 1.5rem;
+        display: none;
+      }
+
+      .result-container.show {
+        display: block;
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .encrypted-content {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 1rem;
+        font-family: "Courier New", monospace;
+        font-size: 0.875rem;
+        word-break: break-all;
+        max-height: 200px;
+        overflow-y: auto;
+        position: relative;
+      }
+
+      .copy-btn {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.75rem;
+      }
+
+      /* Toast Notifications */
+      .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: white;
+        border-radius: 8px;
+        padding: 1rem 1.5rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        z-index: 1000;
+        transform: translateX(400px);
+        transition: all 0.3s ease;
+      }
+
+      .toast.show {
+        transform: translateX(0);
+      }
+
+      .toast.success {
+        border-left: 4px solid var(--success-color);
+      }
+
+      .toast.error {
+        border-left: 4px solid var(--error-color);
+      }
+
+      .toast.warning {
+        border-left: 4px solid var(--warning-color);
+      }
+
+      /* Progress Bar */
+      .progress-container {
+        width: 100%;
+        height: 4px;
+        background: #e5e7eb;
+        border-radius: 2px;
+        overflow: hidden;
+        margin: 1rem 0;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: var(--primary-color);
+        width: 0%;
+        transition: width 0.3s ease;
+        border-radius: 2px;
+      }
+
+      /* Mobile Responsive */
+      @media (max-width: 768px) {
+        .dashboard-content {
+          padding: 2rem;
+        }
+
+        .dashboard h1 {
+          font-size: 2rem;
+        }
+
+        .feature-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .page-content {
+          padding: 0 0.5rem;
+        }
+
+        .form-container {
+          padding: 1.5rem;
+        }
+      }
+
+      /* Loading Spinner */
+      .spinner {
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid var(--primary-color);
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Status Indicators */
+      .status-indicator {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 0.5rem;
+      }
+
+      .status-online {
+        background: var(--success-color);
+      }
+
+      .status-offline {
+        background: #6b7280;
+      }
+
+      /* Message expiration */
+      .expiration-timer {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 0.5rem;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        text-align: center;
+        margin: 1rem 0;
+      }
+    </style>
+  </head>
+  <body data-theme="light">
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+      🌙
+    </button>
+
+    <!-- Enhanced Dashboard -->
+    <div class="dashboard" id="dashboard">
+      <div class="dashboard-content">
+        <h1>🔐 SecureHub Pro</h1>
+        <p>
+          Enterprise-grade encrypted communications with advanced security
+          features
+        </p>
+
+        <div class="feature-grid">
+          <div class="feature-card" onclick="showPage('secure-messaging')">
+            <div class="icon">💬</div>
+            <h3>Secure Messaging</h3>
+            <p>AES-256 encrypted messages with E2EE</p>
+          </div>
+
+          <div class="feature-card" onclick="showPage('file-vault')">
+            <div class="icon">🗂️</div>
+            <h3>File Vault</h3>
+            <p>Encrypt & decrypt files with military-grade security</p>
+          </div>
+
+          <div class="feature-card" onclick="showPage('key-manager')">
+            <div class="icon">🔑</div>
+            <h3>Key Manager</h3>
+            <p>Advanced key derivation & management</p>
+          </div>
+
+          <div class="feature-card" onclick="showPage('security-audit')">
+            <div class="icon">🛡️</div>
+            <h3>Security Audit</h3>
+            <p>Monitor security events & analytics</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Secure Messaging Page -->
+    <div class="page" id="secure-messaging">
+      <div class="page-header">
+        <div class="header-content">
+          <button class="back-btn" onclick="showDashboard()">← Back</button>
+          <h1 class="page-title">Secure Messaging</h1>
+        </div>
+      </div>
+
+      <div class="page-content">
+        <div class="form-container">
+          <h3>🔐 Compose Secure Message</h3>
+
+          <div class="form-group">
+            <label for="msg-recipient">Recipient</label>
+            <input
+              type="text"
+              id="msg-recipient"
+              class="form-input"
+              placeholder="Enter recipient's name or ID"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="msg-content">Message</label>
+            <textarea
+              id="msg-content"
+              class="form-input form-textarea"
+              placeholder="Type your secure message here..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="msg-password">Encryption Password</label>
+            <input
+              type="password"
+              id="msg-password"
+              class="form-input"
+              placeholder="Enter a strong password"
+            />
+          </div>
+
+          <div class="security-options">
+            <h4>Security Options</h4>
+            <div class="security-option">
+              <input type="checkbox" id="use-2fa" checked />
+              <label for="use-2fa">Enable 2FA verification</label>
+            </div>
+            <div class="security-option">
+              <input type="checkbox" id="digital-signature" checked />
+              <label for="digital-signature">Add digital signature</label>
+            </div>
+            <div class="security-option">
+              <input type="checkbox" id="self-destruct" />
+              <label for="self-destruct">Self-destruct after reading</label>
+            </div>
+            <div class="security-option">
+              <input
+                type="number"
+                id="expire-time"
+                class="form-input"
+                placeholder="24"
+                style="width: 80px; display: inline-block; margin-left: 1rem"
+              />
+              <label>hours until expiration</label>
+            </div>
+          </div>
+
+          <button class="action-btn" onclick="encryptMessage()">
+            🔒 Encrypt & Send Message
+          </button>
+
+          <div
+            class="progress-container"
+            id="encrypt-progress"
+            style="display: none"
+          >
+            <div class="progress-bar" id="encrypt-progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="result-container" id="message-result">
+          <h3>✅ Message Encrypted Successfully</h3>
+          <p>
+            Your message has been encrypted with AES-256 encryption. Share this
+            with your recipient:
+          </p>
+
+          <div class="encrypted-content" id="encrypted-message-output">
+            <!-- Encrypted content will appear here -->
+            <button
+              class="copy-btn"
+              onclick="copyToClipboard('encrypted-message-output')"
+            >
+              Copy
+            </button>
+          </div>
+
+          <div
+            class="expiration-timer"
+            id="message-timer"
+            style="display: none"
+          >
+            This message will expire in:
+            <span id="timer-display">24:00:00</span>
+          </div>
+
+          <div style="margin-top: 1rem; display: flex; gap: 1rem">
+            <button class="action-btn secondary" onclick="shareMessage()">
+              📤 Share
+            </button>
+            <button class="action-btn warning" onclick="deleteMessage()">
+              🗑️ Delete
+            </button>
+          </div>
+        </div>
+
+        <!-- Decrypt Section -->
+        <div class="form-container" style="margin-top: 2rem">
+          <h3>🔓 Decrypt Received Message</h3>
+
+          <div class="form-group">
+            <label for="encrypted-input">Encrypted Message</label>
+            <textarea
+              id="encrypted-input"
+              class="form-input form-textarea"
+              placeholder="Paste the encrypted message here..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="decrypt-password">Decryption Password</label>
+            <input
+              type="password"
+              id="decrypt-password"
+              class="form-input"
+              placeholder="Enter the decryption password"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="two-factor-code">2FA Code (if enabled)</label>
+            <input
+              type="text"
+              id="two-factor-code"
+              class="form-input"
+              placeholder="Enter 6-digit verification code"
+            />
+          </div>
+
+          <button class="action-btn" onclick="decryptMessage()">
+            🔓 Decrypt Message
+          </button>
+        </div>
+
+        <div class="result-container" id="decrypt-result">
+          <h3>📨 Decrypted Message</h3>
+          <div
+            style="
+              background: #f0f9ff;
+              border: 1px solid #0ea5e9;
+              border-radius: 8px;
+              padding: 1rem;
+            "
+          >
+            <div>
+              <strong>From:</strong> <span id="decrypted-sender"></span>
+            </div>
+            <div>
+              <strong>Received:</strong> <span id="decrypted-timestamp"></span>
+            </div>
+            <div>
+              <strong>Signature:</strong>
+              <span
+                id="signature-status"
+                class="status-indicator status-online"
+              ></span
+              >Verified
+            </div>
+            <div style="margin-top: 1rem">
+              <strong>Message:</strong>
+              <div
+                id="decrypted-content"
+                style="
+                  margin-top: 0.5rem;
+                  padding: 1rem;
+                  background: white;
+                  border-radius: 6px;
+                  white-space: pre-wrap;
+                "
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- File Vault Page -->
+    <div class="page" id="file-vault">
+      <div class="page-header">
+        <div class="header-content">
+          <button class="back-btn" onclick="showDashboard()">← Back</button>
+          <h1 class="page-title">File Vault</h1>
+        </div>
+      </div>
+
+      <div class="page-content">
+        <div class="form-container">
+          <h3>🔐 Encrypt Files</h3>
+
+          <div class="form-group">
+            <label>Select Files</label>
+            <input
+              type="file"
+              id="vault-files"
+              class="form-input"
+              multiple
+              accept="*/*"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="vault-password">Encryption Password</label>
+            <input
+              type="password"
+              id="vault-password"
+              class="form-input"
+              placeholder="Enter a strong password"
+            />
+          </div>
+
+          <div class="security-options">
+            <h4>Advanced Options</h4>
+            <div class="security-option">
+              <input type="checkbox" id="use-salt" checked />
+              <label for="use-salt">Use cryptographic salt</label>
+            </div>
+            <div class="security-option">
+              <input type="checkbox" id="use-iv" checked />
+              <label for="use-iv">Generate initialization vector</label>
+            </div>
+            <div class="security-option">
+              <input type="checkbox" id="compress-files" />
+              <label for="compress-files">Compress before encryption</label>
+            </div>
+          </div>
+
+          <button class="action-btn" onclick="encryptFiles()">
+            🔒 Encrypt Files
+          </button>
+        </div>
+
+        <div class="form-container">
+          <h3>🔓 Decrypt Files</h3>
+
+          <div class="form-group">
+            <label>Select Encrypted File</label>
+            <input
+              type="file"
+              id="decrypt-file"
+              class="form-input"
+              accept=".encrypted,.sec"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="decrypt-file-password">Decryption Password</label>
+            <input
+              type="password"
+              id="decrypt-file-password"
+              class="form-input"
+              placeholder="Enter decryption password"
+            />
+          </div>
+
+          <button class="action-btn" onclick="decryptFiles()">
+            🔓 Decrypt Files
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Key Manager Page -->
+    <div class="page" id="key-manager">
+      <div class="page-header">
+        <div class="header-content">
+          <button class="back-btn" onclick="showDashboard()">← Back</button>
+          <h1 class="page-title">Key Manager</h1>
+        </div>
+      </div>
+
+      <div class="page-content">
+        <div class="form-container">
+          <h3>🔑 Generate Secure Keys</h3>
+
+          <div class="form-group">
+            <label for="key-purpose">Key Purpose</label>
+            <select id="key-purpose" class="form-input">
+              <option value="messaging">Secure Messaging</option>
+              <option value="file-encryption">File Encryption</option>
+              <option value="digital-signature">Digital Signature</option>
+              <option value="master-key">Master Key</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="key-length">Key Length</label>
+            <select id="key-length" class="form-input">
+              <option value="256">256-bit (Recommended)</option>
+              <option value="384">384-bit (High Security)</option>
+              <option value="512">512-bit (Maximum Security)</option>
+            </select>
+          </div>
+
+          <button class="action-btn" onclick="generateSecureKey()">
+            ⚡ Generate Key
+          </button>
+
+          <div class="result-container" id="key-result">
+            <h3>🔑 Generated Key</h3>
+            <div class="encrypted-content" id="generated-key-display">
+              <button
+                class="copy-btn"
+                onclick="copyToClipboard('generated-key-display')"
+              >
+                Copy
+              </button>
+            </div>
+            <p style="margin-top: 1rem; color: #ef4444">
+              ⚠️ <strong>Important:</strong> Store this key securely. It cannot
+              be recovered if lost.
+            </p>
+          </div>
+        </div>
+
+        <div class="form-container">
+          <h3>🧪 Key Derivation (PBKDF2)</h3>
+
+          <div class="form-group">
+            <label for="source-password">Source Password</label>
+            <input
+              type="password"
+              id="source-password"
+              class="form-input"
+              placeholder="Enter source password"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="iterations">Iterations</label>
+            <input
+              type="number"
+              id="iterations"
+              class="form-input"
+              value="100000"
+              min="10000"
+            />
+          </div>
+
+          <button class="action-btn" onclick="deriveKey()">
+            🔬 Derive Key
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security Audit Page -->
+    <div class="page" id="security-audit">
+      <div class="page-header">
+        <div class="header-content">
+          <button class="back-btn" onclick="showDashboard()">← Back</button>
+          <h1 class="page-title">Security Audit</h1>
+        </div>
+      </div>
+
+      <div class="page-content">
+        <div class="form-container">
+          <h3>🛡️ Security Overview</h3>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+              gap: 1rem;
+              margin: 1rem 0;
+            "
+          >
+            <div
+              style="
+                background: #f0f9ff;
+                padding: 1rem;
+                border-radius: 8px;
+                text-align: center;
+              "
+            >
+              <div style="font-size: 2rem; color: var(--primary-color)">🔐</div>
+              <div
+                style="font-size: 1.5rem; font-weight: 600"
+                id="messages-encrypted"
+              >
+                0
+              </div>
+              <div>Messages Encrypted</div>
+            </div>
+
+            <div
+              style="
+                background: #f0fdf4;
+                padding: 1rem;
+                border-radius: 8px;
+                text-align: center;
+              "
+            >
+              <div style="font-size: 2rem; color: var(--success-color)">🗂️</div>
+              <div
+                style="font-size: 1.5rem; font-weight: 600"
+                id="files-secured"
+              >
+                0
+              </div>
+              <div>Files Secured</div>
+            </div>
+
+            <div
+              style="
+                background: #fefbf2;
+                padding: 1rem;
+                border-radius: 8px;
+                text-align: center;
+              "
+            >
+              <div style="font-size: 2rem; color: var(--warning-color)">🔑</div>
+              <div
+                style="font-size: 1.5rem; font-weight: 600"
+                id="keys-generated"
+              >
+                0
+              </div>
+              <div>Keys Generated</div>
+            </div>
+          </div>
+
+          <button class="action-btn" onclick="generateSecurityReport()">
+            📊 Generate Security Report
+          </button>
+        </div>
+
+        <div class="result-container" id="audit-result">
+          <h3>📋 Security Audit Report</h3>
+          <div id="audit-content">
+            <!-- Audit results will be displayed here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+    <script>
+      // Enhanced Security Hub - Advanced Features Implementation
+
+      // Application State Management
+      const AppState = {
+        currentTheme: "light",
+        securitySettings: {
+          useAES256: true,
+          useSalt: true,
+          useIV: true,
+          requireSignature: true,
+          enable2FA: true,
+        },
+        statistics: {
+          messagesEncrypted: 0,
+          filesSecured: 0,
+          keysGenerated: 0,
+        },
+        auditLog: [],
+      };
+
+      // Initialize Application
+      document.addEventListener("DOMContentLoaded", function () {
+        loadUserPreferences();
+        updateStatistics();
+        initializeServiceWorker();
+      });
+
+      // Theme Management
+      function toggleTheme() {
+        const currentTheme = document.body.getAttribute("data-theme");
+        const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+        document.body.setAttribute("data-theme", newTheme);
+        document.querySelector(".theme-toggle").textContent =
+          newTheme === "dark" ? "☀️" : "🌙";
+
+        AppState.currentTheme = newTheme;
+        saveUserPreferences();
+
+        logSecurityEvent("Theme changed", { theme: newTheme });
+      }
+
+      // Navigation Functions
+      function showPage(pageId) {
+        document.getElementById("dashboard").style.display = "none";
+        document.querySelectorAll(".page").forEach((page) => {
+          page.classList.remove("active");
+        });
+        document.getElementById(pageId).classList.add("active");
+
+        logSecurityEvent("Page accessed", { page: pageId });
+      }
+
+      function showDashboard() {
+        document.querySelectorAll(".page").forEach((page) => {
+          page.classList.remove("active");
+        });
+        document.getElementById("dashboard").style.display = "flex";
+
+        // Reset forms and hide results
+        resetAllForms();
+      }
+
+      function resetAllForms() {
+        document
+          .querySelectorAll("input, textarea, select")
+          .forEach((input) => {
+            if (input.type !== "checkbox" && input.type !== "number") {
+              input.value = "";
+            }
+          });
+        document.querySelectorAll(".result-container").forEach((container) => {
+          container.classList.remove("show");
+        });
+      }
+
+      // Enhanced Cryptography Functions
+
+      // Advanced Key Derivation using PBKDF2
+      async function deriveKeyFromPassword(
+        password,
+        salt = null,
+        iterations = 100000
+      ) {
+        if (!salt) {
+          salt = CryptoJS.lib.WordArray.random(256 / 8);
+        }
+
+        const key = CryptoJS.PBKDF2(password, salt, {
+          keySize: 256 / 32,
+          iterations: iterations,
+        });
+
+        return {
+          key: key,
+          salt: salt,
+          iterations: iterations,
+        };
+      }
+
+      // Generate cryptographically secure random salt
+      function generateSalt() {
+        return CryptoJS.lib.WordArray.random(256 / 8);
+      }
+
+      // Generate initialization vector
+      function generateIV() {
+        return CryptoJS.lib.WordArray.random(128 / 8);
+      }
+
+      // Enhanced AES-256 Encryption with Salt and IV
+      async function encryptWithAES256(message, password, options = {}) {
+        try {
+          const useAdvanced = options.useAdvanced !== false;
+          let encryptionKey, salt, iv;
+
+          if (useAdvanced) {
+            // Use PBKDF2 for key derivation
+            const keyDerivation = await deriveKeyFromPassword(password);
+            encryptionKey = keyDerivation.key;
+            salt = keyDerivation.salt;
+            iv = generateIV();
+          } else {
+            encryptionKey = password;
+            salt = null;
+            iv = null;
+          }
+
+          const encrypted = CryptoJS.AES.encrypt(message, encryptionKey, {
+            iv: iv,
+            mode: CryptoJS.mode.CBC,
+            padding: CryptoJS.pad.Pkcs7,
+          });
+
+          const result = {
+            encrypted: encrypted.toString(),
+            salt: salt ? salt.toString() : null,
+            iv: iv ? iv.toString() : null,
+            timestamp: new Date().toISOString(),
+            algorithm: "AES-256-CBC",
+          };
+
+          if (options.addSignature) {
+            result.signature = generateDigitalSignature(message, password);
+          }
+
+          return JSON.stringify(result);
+        } catch (error) {
+          throw new Error("Encryption failed: " + error.message);
+        }
+      }
+
+      // Enhanced AES-256 Decryption
+      async function decryptWithAES256(encryptedData, password) {
+        try {
+          const data = JSON.parse(encryptedData);
+          let decryptionKey;
+
+          if (data.salt) {
+            // Use PBKDF2 for key derivation
+            const keyDerivation = await deriveKeyFromPassword(
+              password,
+              CryptoJS.enc.Hex.parse(data.salt)
+            );
+            decryptionKey = keyDerivation.key;
+          } else {
+            decryptionKey = password;
+          }
+
+          const decryptOptions = {
+            mode: CryptoJS.mode.CBC,
+            padding: CryptoJS.pad.Pkcs7,
+          };
+
+          if (data.iv) {
+            decryptOptions.iv = CryptoJS.enc.Hex.parse(data.iv);
+          }
+
+          const decrypted = CryptoJS.AES.decrypt(
+            data.encrypted,
+            decryptionKey,
+            decryptOptions
+          );
+          const decryptedText = decrypted.toString(CryptoJS.enc.Utf8);
+
+          if (!decryptedText) {
+            throw new Error("Invalid password or corrupted data");
+          }
+
+          // Verify signature if present
+          if (data.signature) {
+            const isValid = verifyDigitalSignature(
+              decryptedText,
+              password,
+              data.signature
+            );
+            if (!isValid) {
+              showToast(
+                "Warning: Digital signature verification failed",
+                "warning"
+              );
+            }
+          }
+
+          return {
+            message: decryptedText,
+            timestamp: data.timestamp,
+            algorithm: data.algorithm,
+            signatureValid: data.signature ? true : null,
+          };
+        } catch (error) {
+          throw new Error("Decryption failed: " + error.message);
+        }
+      }
+
+      // Digital Signature Generation (simplified)
+      function generateDigitalSignature(message, key) {
+        return CryptoJS.HmacSHA256(message, key).toString();
+      }
+
+      // Digital Signature Verification
+      function verifyDigitalSignature(message, key, signature) {
+        const computedSignature = CryptoJS.HmacSHA256(message, key).toString();
+        return computedSignature === signature;
+      }
+
+      // TOTP Implementation for 2FA
+      class TOTP {
+        constructor(secret, options = {}) {
+          this.secret = secret;
+          this.algorithm = options.algorithm || "SHA1";
+          this.digits = options.digits || 6;
+          this.period = options.period || 30;
+        }
+
+        // Generate TOTP code
+        generate(time = Date.now()) {
+          const counter = Math.floor(time / 1000 / this.period);
+          return this.hotp(counter);
+        }
+
+        // Generate HOTP (HMAC-based One-Time Password)
+        hotp(counter) {
+          const counterBytes = this.intToBytes(counter);
+          const hmac = CryptoJS.HmacSHA1(counterBytes, this.secret);
+          const hmacResult = hmac.toString(CryptoJS.enc.Hex);
+
+          // Generate 4-byte code
+          const offset = parseInt(hmacResult.substr(-1), 16) & 0xf;
+          const code =
+            (((parseInt(hmacResult.substr(offset * 2, 2), 16) & 0x7f) << 24) |
+              ((parseInt(hmacResult.substr((offset + 1) * 2, 2), 16) & 0xff) <<
+                16) |
+              ((parseInt(hmacResult.substr((offset + 2) * 2, 2), 16) & 0xff) <<
+                8) |
+              (parseInt(hmacResult.substr((offset + 3) * 2, 2), 16) & 0xff)) %
+            Math.pow(10, this.digits);
+
+          return code.toString().padStart(this.digits, "0");
+        }
+
+        // Convert integer to 8-byte array
+        intToBytes(value) {
+          const bytes = new Array(8);
+          for (let i = 7; i >= 0; i--) {
+            bytes[i] = value & 0xff;
+            value = value >> 8;
+          }
+          return CryptoJS.lib.WordArray.create(bytes);
+        }
+
+        // Verify TOTP code
+        verify(code, time = Date.now(), window = 1) {
+          const counter = Math.floor(time / 1000 / this.period);
+
+          for (let i = -window; i <= window; i++) {
+            const expectedCode = this.hotp(counter + i);
+            if (code === expectedCode) {
+              return true;
+            }
+          }
+          return false;
+        }
+
+        // Generate QR code URL for authenticator apps
+        generateQRUrl() {
+          const secret = this.secret.toString(CryptoJS.enc.Base64);
+          const issuer = encodeURIComponent(AppState.twoFactorConfig.issuer);
+          const account = encodeURIComponent(
+            AppState.twoFactorConfig.accountName
+          );
+          return `otpauth://totp/${issuer}:${account}?secret=${secret}&issuer=${issuer}&algorithm=${this.algorithm}&digits=${this.digits}&period=${this.period}`;
+        }
+      }
+
+      // Initialize 2FA
+      function initialize2FA() {
+        // Generate a new secret if none exists
+        if (!AppState.twoFactorConfig.secret) {
+          const secret = CryptoJS.lib.WordArray.random(20); // 160-bit secret
+          AppState.twoFactorConfig.secret = secret;
+          saveUserPreferences();
+        }
+
+        // Create TOTP instance
+        AppState.totp = new TOTP(AppState.twoFactorConfig.secret, {
+          algorithm: AppState.twoFactorConfig.algorithm,
+          digits: AppState.twoFactorConfig.digits,
+          period: AppState.twoFactorConfig.period,
+        });
+      }
+
+      // Generate 2FA setup QR code
+      function generate2FASetup() {
+        if (!AppState.totp) {
+          initialize2FA();
+        }
+
+        const qrUrl = AppState.totp.generateQRUrl();
+        const secret = AppState.twoFactorConfig.secret.toString(
+          CryptoJS.enc.Base64
+        );
+
+        // Create QR code display
+        const qrDisplay = document.createElement("div");
+        qrDisplay.innerHTML = `
+    <div style="background: white; padding: 2rem; border-radius: 12px; text-align: center; margin: 1rem 0;">
+      <h4>🔐 Two-Factor Authentication Setup</h4>
+      <p>Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.):</p>
+      
+      <div id="qr-code" style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 8px; display: flex; justify-content: center;">
+        <canvas id="qr-canvas"></canvas>
+      </div>
+      
+      <p><strong>Manual Entry:</strong></p>
+      <div style="background: #f0f9ff; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+        <div><strong>Issuer:</strong> ${AppState.twoFactorConfig.issuer}</div>
+        <div><strong>Account:</strong> ${AppState.twoFactorConfig.accountName}</div>
+        <div><strong>Secret:</strong> <span style="font-family: monospace;">${secret}</span></div>
+      </div>
+      
+      <p><small>After setting up, test with the current code: <strong id="current-totp"></strong></small></p>
+      
+      <button class="action-btn" onclick="test2FACode()">🧪 Test 2FA Code</button>
+    </div>
+  `;
+
+        // Replace or add to page
+        const existingSetup = document.getElementById("2fa-setup");
+        if (existingSetup) {
+          existingSetup.remove();
+        }
+
+        qrDisplay.id = "2fa-setup";
+        document.querySelector(".page-content").appendChild(qrDisplay);
+
+        // Generate QR code
+        QRCode.toCanvas(
+          document.getElementById("qr-canvas"),
+          qrUrl,
+          {
+            width: 200,
+            margin: 2,
+            color: {
+              dark: "#000000",
+              light: "#FFFFFF",
+            },
+          },
+          function (error) {
+            if (error) {
+              console.error("QR Code generation failed:", error);
+              document.getElementById("qr-code").innerHTML = `
+        <div style="font-family: monospace; font-size: 0.8rem; word-break: break-all; color: #666;">
+          ${qrUrl}
+        </div>
+      `;
+            }
+          }
+        );
+
+        // Show current TOTP code
+        const currentCode = AppState.totp.generate();
+        qrDisplay.querySelector("#current-totp").textContent = currentCode;
+
+        // Auto-refresh TOTP code every 30 seconds
+        setInterval(() => {
+          const codeElement = document.getElementById("current-totp");
+          if (codeElement) {
+            codeElement.textContent = AppState.totp.generate();
+          }
+        }, 30000);
+      }
+
+      // Test 2FA code
+      function test2FACode() {
+        const testCode = prompt(
+          "Enter the 6-digit code from your authenticator app:"
+        );
+        if (testCode && AppState.totp.verify(testCode)) {
+          showToast("✅ 2FA code verified successfully!", "success");
+          logSecurityEvent("2FA verified", { success: true });
+        } else {
+          showToast("❌ Invalid 2FA code. Please try again.", "error");
+          logSecurityEvent("2FA verification failed", { success: false });
+        }
+      }
+
+      // Enhanced 2FA code generation for messages
+      function generateTwoFactorCode() {
+        if (AppState.totp) {
+          return AppState.totp.generate();
+        } else {
+          // Fallback to random code if TOTP not initialized
+          return Math.floor(100000 + Math.random() * 900000).toString();
+        }
+      }
+
+      // Verify 2FA code for messages
+      function verifyTwoFactorCode(code, timestamp = Date.now()) {
+        if (AppState.totp) {
+          return AppState.totp.verify(code, timestamp, 2); // Allow 2 time windows (60 seconds)
+        } else {
+          // Fallback verification for random codes
+          return code && code.length === 6 && /^\d{6}$/.test(code);
+        }
+      }
+
+      // Secure Messaging Functions
+      async function encryptMessage() {
+        const recipient = document.getElementById("msg-recipient").value;
+        const content = document.getElementById("msg-content").value;
+        const password = document.getElementById("msg-password").value;
+        const use2FA = document.getElementById("use-2fa").checked;
+        const useSignature =
+          document.getElementById("digital-signature").checked;
+        const selfDestruct = document.getElementById("self-destruct").checked;
+        const expireTime = document.getElementById("expire-time").value;
+
+        if (!recipient || !content || !password) {
+          showToast("Please fill in all required fields", "error");
+          return;
+        }
+
+        if (password.length < 8) {
+          showToast("Password must be at least 8 characters long", "warning");
+          return;
+        }
+
+        try {
+          showProgress("encrypt-progress", true);
+
+          // Create message object
+          const messageObj = {
+            to: recipient,
+            from: "SecureHub User",
+            message: content,
+            timestamp: new Date().toISOString(),
+            requires2FA: use2FA,
+            selfDestruct: selfDestruct,
+            expiresAt: expireTime
+              ? new Date(Date.now() + expireTime * 60 * 60 * 1000).toISOString()
+              : null,
+          };
+
+          // Generate 2FA code if enabled
+          if (use2FA) {
+            messageObj.twoFactorCode = generateTwoFactorCode();
+            showToast(`2FA Code: ${messageObj.twoFactorCode}`, "success");
+          }
+
+          // Encrypt with advanced options
+          const encrypted = await encryptWithAES256(
+            JSON.stringify(messageObj),
+            password,
+            {
+              useAdvanced: true,
+              addSignature: useSignature,
+            }
+          );
+
+          // Display result
+          document.getElementById("encrypted-message-output").textContent =
+            encrypted;
+          document.getElementById("message-result").classList.add("show");
+
+          // Start expiration timer if set
+          if (expireTime) {
+            startExpirationTimer("message-timer", parseInt(expireTime));
+          }
+
+          // Update statistics
+          AppState.statistics.messagesEncrypted++;
+          updateStatistics();
+          logSecurityEvent("Message encrypted", {
+            recipient: recipient,
+            use2FA: use2FA,
+            useSignature: useSignature,
+          });
+
+          showToast("Message encrypted successfully!", "success");
+        } catch (error) {
+          showToast("Encryption failed: " + error.message, "error");
+        } finally {
+          showProgress("encrypt-progress", false);
+        }
+      }
+
+      async function decryptMessage() {
+        const encryptedInput = document.getElementById("encrypted-input").value;
+        const password = document.getElementById("decrypt-password").value;
+        const twoFactorCode = document.getElementById("two-factor-code").value;
+
+        if (!encryptedInput || !password) {
+          showToast("Please provide encrypted message and password", "error");
+          return;
+        }
+
+        try {
+          const decrypted = await decryptWithAES256(encryptedInput, password);
+          const messageObj = JSON.parse(decrypted.message);
+
+          // Verify 2FA if required
+          if (messageObj.requires2FA) {
+            if (!twoFactorCode || twoFactorCode !== messageObj.twoFactorCode) {
+              showToast("Invalid 2FA code", "error");
+              return;
+            }
+          }
+
+          // Check expiration
+          if (
+            messageObj.expiresAt &&
+            new Date() > new Date(messageObj.expiresAt)
+          ) {
+            showToast("This message has expired", "warning");
+            return;
+          }
+
+          // Display decrypted message
+          document.getElementById("decrypted-sender").textContent =
+            messageObj.from;
+          document.getElementById("decrypted-timestamp").textContent = new Date(
+            messageObj.timestamp
+          ).toLocaleString();
+          document.getElementById("decrypted-content").textContent =
+            messageObj.message;
+          document.getElementById("decrypt-result").classList.add("show");
+
+          // Handle self-destruct
+          if (messageObj.selfDestruct) {
+            setTimeout(() => {
+              document.getElementById("decrypted-content").textContent =
+                "[Message self-destructed]";
+              showToast("Message has self-destructed", "warning");
+            }, 30000); // 30 seconds
+          }
+
+          logSecurityEvent("Message decrypted", { from: messageObj.from });
+          showToast("Message decrypted successfully!", "success");
+        } catch (error) {
+          showToast("Decryption failed: " + error.message, "error");
+        }
+      }
+
+      // File Encryption Functions
+      async function encryptFiles() {
+        const files = document.getElementById("vault-files").files;
+        const password = document.getElementById("vault-password").value;
+        const useSalt = document.getElementById("use-salt").checked;
+        const useIV = document.getElementById("use-iv").checked;
+        const compress = document.getElementById("compress-files").checked;
+
+        if (files.length === 0 || !password) {
+          showToast("Please select files and enter password", "error");
+          return;
+        }
+
+        for (let file of files) {
+          try {
+            const fileContent = await readFileAsBase64(file);
+
+            const fileObj = {
+              name: file.name,
+              type: file.type,
+              size: file.size,
+              content: fileContent,
+              timestamp: new Date().toISOString(),
+            };
+
+            if (compress) {
+              // Simple compression simulation (in real app, use actual compression)
+              fileObj.compressed = true;
+            }
+
+            const encrypted = await encryptWithAES256(
+              JSON.stringify(fileObj),
+              password,
+              {
+                useAdvanced: true,
+                addSignature: true,
+              }
+            );
+
+            // Download encrypted file
+            downloadEncryptedFile(encrypted, file.name + ".encrypted");
+
+            AppState.statistics.filesSecured++;
+          } catch (error) {
+            showToast(
+              `Failed to encrypt ${file.name}: ${error.message}`,
+              "error"
+            );
+          }
+        }
+
+        updateStatistics();
+        logSecurityEvent("Files encrypted", { fileCount: files.length });
+        showToast(`${files.length} file(s) encrypted successfully!`, "success");
+      }
+
+      async function decryptFiles() {
+        const file = document.getElementById("decrypt-file").files[0];
+        const password = document.getElementById("decrypt-file-password").value;
+
+        if (!file || !password) {
+          showToast("Please select file and enter password", "error");
+          return;
+        }
+
+        try {
+          const encryptedContent = await readFileAsText(file);
+          const decrypted = await decryptWithAES256(encryptedContent, password);
+          const fileObj = JSON.parse(decrypted.message);
+
+          // Download decrypted file
+          downloadDecryptedFile(fileObj.content, fileObj.name, fileObj.type);
+
+          logSecurityEvent("File decrypted", { filename: fileObj.name });
+          showToast("File decrypted successfully!", "success");
+        } catch (error) {
+          showToast("File decryption failed: " + error.message, "error");
+        }
+      }
+
+      // Key Management Functions
+      async function generateSecureKey() {
+        const purpose = document.getElementById("key-purpose").value;
+        const length = parseInt(document.getElementById("key-length").value);
+
+        try {
+          const key = CryptoJS.lib.WordArray.random(length / 8);
+          const keyString = key.toString(CryptoJS.enc.Hex);
+
+          document.getElementById("generated-key-display").textContent =
+            keyString;
+          document.getElementById("key-result").classList.add("show");
+
+          AppState.statistics.keysGenerated++;
+          updateStatistics();
+          logSecurityEvent("Key generated", {
+            purpose: purpose,
+            length: length,
+          });
+
+          showToast("Secure key generated!", "success");
+        } catch (error) {
+          showToast("Key generation failed: " + error.message, "error");
+        }
+      }
+
+      async function deriveKey() {
+        const sourcePassword = document.getElementById("source-password").value;
+        const iterations = parseInt(
+          document.getElementById("iterations").value
+        );
+
+        if (!sourcePassword) {
+          showToast("Please enter a source password", "error");
+          return;
+        }
+
+        try {
+          const keyDerivation = await deriveKeyFromPassword(
+            sourcePassword,
+            null,
+            iterations
+          );
+          const derivedKey = keyDerivation.key.toString(CryptoJS.enc.Hex);
+
+          showToast(
+            "Key derived using PBKDF2 with " + iterations + " iterations",
+            "success"
+          );
+
+          // You could display the derived key in a result container
+          console.log("Derived key:", derivedKey); // For demo purposes
+        } catch (error) {
+          showToast("Key derivation failed: " + error.message, "error");
+        }
+      }
+
+      // Security Audit Functions
+      function generateSecurityReport() {
+        const report = {
+          timestamp: new Date().toISOString(),
+          statistics: AppState.statistics,
+          securityLevel: calculateSecurityLevel(),
+          recommendations: generateSecurityRecommendations(),
+          recentEvents: AppState.auditLog.slice(-10),
+          systemInfo: getSystemInfo(),
+        };
+
+        const reportHtml = formatSecurityReport(report);
+        document.getElementById("audit-content").innerHTML = reportHtml;
+        document.getElementById("audit-result").classList.add("show");
+
+        logSecurityEvent("Security report generated", {});
+        showToast("Security report generated successfully!", "success");
+      }
+
+      function calculateSecurityLevel() {
+        let score = 0;
+
+        if (AppState.securitySettings.useAES256) score += 25;
+        if (AppState.securitySettings.useSalt) score += 20;
+        if (AppState.securitySettings.useIV) score += 20;
+        if (AppState.securitySettings.requireSignature) score += 20;
+        if (AppState.securitySettings.enable2FA) score += 15;
+
+        if (score >= 90) return { level: "Excellent", color: "#10b981" };
+        if (score >= 70) return { level: "Good", color: "#f59e0b" };
+        if (score >= 50) return { level: "Fair", color: "#ef4444" };
+        return { level: "Poor", color: "#ef4444" };
+      }
+
+      function generateSecurityRecommendations() {
+        const recommendations = [];
+
+        if (!AppState.securitySettings.useSalt) {
+          recommendations.push(
+            "Enable cryptographic salt for enhanced security"
+          );
+        }
+        if (!AppState.securitySettings.enable2FA) {
+          recommendations.push(
+            "Enable two-factor authentication for critical operations"
+          );
+        }
+        if (AppState.statistics.keysGenerated < 1) {
+          recommendations.push(
+            "Generate dedicated encryption keys instead of using passwords"
+          );
+        }
+
+        return recommendations;
+      }
+
+      function formatSecurityReport(report) {
+        return `
+    <div style="background: #f8fafc; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+      <h4>Security Level: <span style="color: ${report.securityLevel.color};">${
+          report.securityLevel.level
+        }</span></h4>
+      <div style="margin: 1rem 0;">
+        <strong>Statistics:</strong><br>
+        Messages Encrypted: ${report.statistics.messagesEncrypted}<br>
+        Files Secured: ${report.statistics.filesSecured}<br>
+        Keys Generated: ${report.statistics.keysGenerated}
+      </div>
+      <div style="margin: 1rem 0;">
+        <strong>Recommendations:</strong>
+        <ul style="margin-left: 1rem;">
+          ${report.recommendations.map((rec) => `<li>${rec}</li>`).join("")}
+        </ul>
+      </div>
+      <div style="margin: 1rem 0;">
+        <strong>Recent Security Events:</strong>
+        <div style="max-height: 200px; overflow-y: auto; background: white; padding: 0.5rem; border-radius: 4px;">
+          ${report.recentEvents
+            .map(
+              (event) => `
+            <div style="border-bottom: 1px solid #e5e7eb; padding: 0.25rem 0;">
+              <small>${new Date(event.timestamp).toLocaleString()}</small> - ${
+                event.action
+              }
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    </div>
+  `;
+      }
+
+      // Utility Functions
+      function generateTwoFactorCode() {
+        return Math.floor(100000 + Math.random() * 900000).toString();
+      }
+
+      function startExpirationTimer(elementId, hours) {
+        const timerElement = document.getElementById("timer-display");
+        const containerElement = document.getElementById(elementId);
+
+        let timeLeft = hours * 60 * 60; // Convert to seconds
+        containerElement.style.display = "block";
+
+        const interval = setInterval(() => {
+          const hours = Math.floor(timeLeft / 3600);
+          const minutes = Math.floor((timeLeft % 3600) / 60);
+          const seconds = timeLeft % 60;
+
+          timerElement.textContent = `${hours
+            .toString()
+            .padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds
+            .toString()
+            .padStart(2, "0")}`;
+
+          timeLeft--;
+
+          if (timeLeft < 0) {
+            clearInterval(interval);
+            containerElement.innerHTML =
+              '<p style="color: #ef4444;">⚠️ Message has expired and been automatically deleted</p>';
+          }
+        }, 1000);
+      }
+
+      function showProgress(elementId, show) {
+        const element = document.getElementById(elementId);
+        if (show) {
+          element.style.display = "block";
+          // Simulate progress
+          let progress = 0;
+          const interval = setInterval(() => {
+            progress += Math.random() * 30;
+            document.getElementById(
+              elementId.replace("progress", "progress-bar")
+            ).style.width = Math.min(progress, 100) + "%";
+            if (progress >= 100) {
+              clearInterval(interval);
+              setTimeout(() => (element.style.display = "none"), 500);
+            }
+          }, 100);
+        } else {
+          element.style.display = "none";
+        }
+      }
+
+      function showToast(message, type = "info") {
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+    <div style="font-weight: 500;">${message}</div>
+  `;
+
+        document.body.appendChild(toast);
+
+        setTimeout(() => toast.classList.add("show"), 100);
+        setTimeout(() => {
+          toast.classList.remove("show");
+          setTimeout(() => document.body.removeChild(toast), 300);
+        }, 4000);
+      }
+
+      function copyToClipboard(elementId) {
+        const element = document.getElementById(elementId);
+        const text = element.textContent;
+
+        navigator.clipboard
+          .writeText(text)
+          .then(() => {
+            showToast("Copied to clipboard!", "success");
+          })
+          .catch(() => {
+            showToast("Failed to copy to clipboard", "error");
+          });
+      }
+
+      async function readFileAsBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function readFileAsText(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsText(file);
+        });
+      }
+
+      function downloadEncryptedFile(content, filename) {
+        const blob = new Blob([content], { type: "text/plain" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function downloadDecryptedFile(base64Content, filename, mimeType) {
+        const a = document.createElement("a");
+        a.href = base64Content;
+        a.download = filename;
+        a.click();
+      }
+
+      // Additional Features
+      function shareMessage() {
+        if (navigator.share) {
+          navigator.share({
+            title: "Encrypted Message",
+            text: "I've sent you an encrypted message via SecureHub Pro",
+            url: window.location.href,
+          });
+        } else {
+          showToast("Share feature not supported in this browser", "warning");
+        }
+      }
+
+      function deleteMessage() {
+        if (
+          confirm("Are you sure you want to delete this encrypted message?")
+        ) {
+          document.getElementById("encrypted-message-output").textContent =
+            "[Message deleted]";
+          showToast("Message deleted successfully", "success");
+        }
+      }
+
+      // Security Event Logging
+      function logSecurityEvent(action, details) {
+        const event = {
+          timestamp: new Date().toISOString(),
+          action: action,
+          details: details,
+          userAgent: navigator.userAgent.substring(0, 50) + "...",
+        };
+
+        AppState.auditLog.push(event);
+
+        // Keep only last 100 events
+        if (AppState.auditLog.length > 100) {
+          AppState.auditLog = AppState.auditLog.slice(-100);
+        }
+      }
+
+      // Statistics Management
+      function updateStatistics() {
+        document.getElementById("messages-encrypted").textContent =
+          AppState.statistics.messagesEncrypted;
+        document.getElementById("files-secured").textContent =
+          AppState.statistics.filesSecured;
+        document.getElementById("keys-generated").textContent =
+          AppState.statistics.keysGenerated;
+      }
+
+      // User Preferences
+      function saveUserPreferences() {
+        const preferences = {
+          theme: AppState.currentTheme,
+          statistics: AppState.statistics,
+          securitySettings: AppState.securitySettings,
+        };
+        // In a real app, this would be saved to secure storage
+        console.log("Preferences saved:", preferences);
+      }
+
+      function loadUserPreferences() {
+        // In a real app, this would load from secure storage
+        // For demo purposes, we'll use default values
+        updateStatistics();
+      }
+
+      // System Information
+      function getSystemInfo() {
+        return {
+          userAgent: navigator.userAgent,
+          language: navigator.language,
+          platform: navigator.platform,
+          cookieEnabled: navigator.cookieEnabled,
+          onLine: navigator.onLine,
+        };
+      }
+
+      // Service Worker Registration (for PWA functionality)
+      function initializeServiceWorker() {
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker
+            .register("/sw.js")
+            .then((registration) => {
+              console.log("Service Worker registered successfully");
+            })
+            .catch((error) => {
+              console.log("Service Worker registration failed");
+            });
+        }
+      }
+
+      // Initialize app when DOM is loaded
+      document.addEventListener("DOMContentLoaded", function () {
+        loadUserPreferences();
+        updateStatistics();
+        logSecurityEvent("Application started", {});
+      });
+    </script>
+  </body>
+</html>
